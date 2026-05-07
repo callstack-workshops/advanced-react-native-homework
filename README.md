@@ -1,4 +1,4 @@
-# Module 3 Homework
+# Advanced React Native Homework
 
 Now that we have an awesome lottery app, our CTO and Tech Lead decided to fully use the potential of the selected technologies. The plan is to embrace a wide spectrum of functionalities by using the advanced patterns known in React community. They’re so satisfied with React Native that they want you to extend app functionalities, by adding the details screen and proper error handling. Based on the experience CTO also mentioned that it would be perfect to keep in mind the performance of the app, especially when taking into consideration their further plans to extend the app.
 
@@ -8,7 +8,7 @@ The final result of all homework is the React Native Application full of feature
 
 ### The goal of this module’s homework
 
-The goal of this homework is to build the details screen for the lottery and the sorting functionality for the lottery list using various topics learned from this part of the course such as react hooks, react context, and render props pattern.
+The goal of this homework is to add some animation, build the details screen for the lottery and the sorting functionality for the lottery list using various topics learned from this part of the course such as react hooks, react context, and render props pattern.
 
 ### Starting point
 
@@ -24,7 +24,27 @@ Feel free to check out the corresponding branch of any given checkpoint if you�
 
 With that out of the way, let’s start!
 
-## Part 1: Details Screen
+## Part 1: Add animation
+
+<details>
+  <summary>In this part we will implement header animation as following:</summary>
+
+![header-animation](assets/header-animation.gif)
+
+
+</details>
+
+Adding animations feature:
+
+- Implement a collapsible header animation that smoothly transitions the header's height as the user scrolls down the list
+- Add an animation to change the opacity of the header as the user scrolls down the list.
+- Apply an animation to scale down the header elements as the user scrolls down.
+
+
+> :bulb: You are now here → [`part-1`](../../tree/part-1)
+
+
+## Part 2: Details Screen
 
 Let’s implement the details screen for lotteries.
 
@@ -291,9 +311,9 @@ const LotteryDetailsView = ({ lottery }: LotteryDetailsViewProps) => {
   ```
 </details>
 
-> :bulb: You are now here → [`part-1`](../../tree/part-1)
+> :bulb: You are now here → [`part-2`](../../tree/part-2)
 
-## Part 2:  Error Boundaries for the Details Screen
+## Part 3:  Error Boundaries for the Details Screen
 
 Let’s add the Error Boundary component to the LotteryDetails screen.
 
@@ -436,9 +456,9 @@ useEffect(() => {
 
 </details>
 
-> :bulb: You are now here → [`part-2`](../../tree/part-2)
+> :bulb: You are now here → [`part-3`](../../tree/part-3)
 
-## Part 3:  React DevTools
+## React DevTools
 
 Let’s analyze how components inside of `LotteryDetails` screen are re-rendering and why. For that purpose, we will profile the transition between `HomeScreen` and `LotteryDetails` screen.
 
