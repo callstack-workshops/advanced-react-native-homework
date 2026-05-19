@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Text, View, StyleSheet, Animated } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { MaterialIcons } from '@expo/vector-icons';
 import FAB from '../components/Fab';
@@ -9,6 +9,10 @@ import { colors } from '../colors';
 import LotteryList from '../components/LotteryList';
 import useLotteries from '../hooks/useLotteries';
 import useAsyncStorage from '../hooks/useAsyncStorage';
+import { LotteriesSortingContextProvider } from '../context/LotteriesSortingContext';
+import { HomeHeader } from '../components/HomeHeader';
+
+const HEADER_HEIGHT = 80;
 
 const Home = () => {
   const [selectedLotteries, setSelectedLotteries] = useState<Array<string>>([]);
@@ -16,6 +20,30 @@ const Home = () => {
   const lotteries = useLotteries();
   const isFocused = useIsFocused();
   const { storedData: registeredLotteries } = useAsyncStorage();
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  const headerHeight = scrollY.interpolate({
+    inputRange: [0, HEADER_HEIGHT],
+    outputRange: [HEADER_HEIGHT, 0],
+    extrapolate: 'clamp',
+  });
+
+  const headerOpacity = scrollY.interpolate({
+    inputRange: [0, HEADER_HEIGHT / 2],
+    outputRange: [1, 0],
+    extrapolate: 'clamp',
+  });
+
+  const headerScale = scrollY.interpolate({
+    inputRange: [0, HEADER_HEIGHT],
+    outputRange: [1, 0.7],
+    extrapolate: 'clamp',
+  });
+
+  const onScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    { useNativeDriver: false },
+  );
 
   useEffect(() => {
     if (isFocused) {
@@ -40,32 +68,35 @@ const Home = () => {
     });
   };
 
-  const backgroundColor =
-    selectedLotteries.length === 0 ? colors.grey : colors.secondary;
-
   return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        accessibilityRole="button"
-        onPress={() => navigation.navigate('Register', { selectedLotteries })}
-        style={[styles.button, { backgroundColor }]}
-        disabled={selectedLotteries.length === 0}
-      >
-        <Text style={styles.text}>Register</Text>
-      </TouchableOpacity>
-      <View style={styles.title}>
-        <Text style={styles.titleText}>Lotteries</Text>
-        <MaterialIcons name="casino" size={36} color="black" />
+    <LotteriesSortingContextProvider>
+      <View style={styles.container}>
+        <HomeHeader selectedLotteries={selectedLotteries} />
+        <Animated.View
+          style={[
+            styles.title,
+            {
+              height: headerHeight,
+              opacity: headerOpacity,
+              overflow: 'hidden',
+              transform: [{ scale: headerScale }],
+            },
+          ]}
+        >
+          <Text style={styles.titleText}>Lotteries</Text>
+          <MaterialIcons name="casino" size={36} color="black" />
+        </Animated.View>
+        <LotteryList
+          lotteries={lotteries.data}
+          loading={lotteries.loading}
+          onPress={handleSelect}
+          selectedLotteries={selectedLotteries}
+          registeredLotteries={registeredLotteries || []}
+          onScroll={onScroll}
+        />
+        <FAB onPress={() => navigation.navigate('AddLottery')} />
       </View>
-      <LotteryList
-        lotteries={lotteries.data}
-        loading={lotteries.loading}
-        onPress={handleSelect}
-        selectedLotteries={selectedLotteries}
-        registeredLotteries={registeredLotteries || []}
-      />
-      <FAB onPress={() => navigation.navigate('AddLottery')} />
-    </View>
+    </LotteriesSortingContextProvider>
   );
 };
 
@@ -86,18 +117,5 @@ const styles = StyleSheet.create({
   titleText: {
     fontSize: 36,
     marginRight: 16,
-  },
-  button: {
-    position: 'absolute',
-    right: 16,
-    top: 8,
-    borderRadius: 4,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
-  text: {
-    color: colors.buttonSecondary,
   },
 });

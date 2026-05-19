@@ -3,15 +3,21 @@ import {
   View,
   Text,
   StyleSheet,
-  FlatList,
+  Animated,
   useWindowDimensions,
   Pressable,
+  TouchableOpacity,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { AntDesign } from '@expo/vector-icons';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Lottery } from '../types';
+import { Lottery, LotteryDetailsNavigationProp } from '../types';
 import { colors } from '../colors';
 import SearchInput from './SearchInput';
+import {
+  LotteryListSortingOptions,
+  useLotteriesSortingContext,
+} from '../context/LotteriesSortingContext';
 
 type Props = {
   lotteries: Lottery[];
@@ -20,6 +26,7 @@ type Props = {
   selectedLotteries: Array<string>;
   registeredLotteries: Array<string>;
   registered?: boolean;
+  onScroll?: (...args: any[]) => void;
 };
 
 const LotteryList = ({
@@ -28,13 +35,23 @@ const LotteryList = ({
   onPress,
   selectedLotteries,
   registeredLotteries,
+  onScroll,
 }: Props) => {
   const [filter, setFilter] = useState('');
   const { width } = useWindowDimensions();
+  const navigation = useNavigation<LotteryDetailsNavigationProp>();
+  const { selectedSorting } = useLotteriesSortingContext();
 
   const filteredLotteries = useMemo(
-    () => lotteries?.filter((lottery) => lottery.name.includes(filter)),
-    [filter, lotteries],
+    () =>
+      lotteries
+        ?.filter((lottery) => lottery.name.includes(filter))
+        .sort((a, b) =>
+          selectedSorting === LotteryListSortingOptions.Ascending
+            ? Number(a.prize) - Number(b.prize)
+            : Number(b.prize) - Number(a.prize),
+        ),
+    [filter, lotteries, selectedSorting],
   );
 
   const renderItem = ({ item }: { item: Lottery }) => {
@@ -63,7 +80,12 @@ const LotteryList = ({
             <MaterialIcons name="done" size={24} color="black" />
           )}
         </View>
-        <Text style={styles.name}>{item.name}</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('LotteryDetails', { id: item.id })}
+        >
+          <Text style={styles.name}>{item.name}</Text>
+        </TouchableOpacity>
         <Text style={styles.prize}>{item.prize}</Text>
         <Text style={styles.id}>{item.id}</Text>
       </Pressable>
@@ -86,11 +108,13 @@ const LotteryList = ({
           <Text style={styles.text}>There are no lotteries currently</Text>
         </View>
       )}
-      <FlatList
+      <Animated.FlatList
         data={filteredLotteries}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         style={{ width: width - 24 }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       />
     </>
   );
