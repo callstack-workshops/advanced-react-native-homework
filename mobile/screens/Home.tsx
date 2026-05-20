@@ -9,6 +9,8 @@ import LotteryList from '../components/LotteryList';
 import useLotteries from '../hooks/useLotteries';
 import useAsyncStorage from '../hooks/useAsyncStorage';
 import { useAnimatedScrollHeader } from '../hooks/useAnimatedScrollHeader';
+import { LotteriesSortingContextProvider } from '../context/SortingContext';
+import { HomeHeader } from '../components/HomeHeader';
 
 const Home = () => {
   const [selectedLotteries, setSelectedLotteries] = useState<Array<string>>([]);
@@ -46,28 +48,31 @@ const Home = () => {
     selectedLotteries.length === 0 ? colors.grey : colors.secondary;
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        accessibilityRole="button"
-        onPress={() => navigation.navigate('Register', { selectedLotteries })}
-        style={[styles.button, { backgroundColor }]}
-        disabled={selectedLotteries.length === 0}
-      >
-        <Text style={styles.text}>Register</Text>
-      </TouchableOpacity>
-      <LotteryList
-        lotteries={lotteries.data}
-        loading={lotteries.loading}
-        onPress={handleSelect}
-        selectedLotteries={selectedLotteries}
-        registeredLotteries={registeredLotteries || []}
-        scrollHandler={scrollHandler}
-        headerHeight={headerHeight}
-        headerOpacity={headerOpacity}
-        headerScale={headerScale}
-      />
-      <FAB onPress={() => navigation.navigate('AddLottery')} />
-    </View>
+    <LotteriesSortingContextProvider>
+      <View style={styles.container}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('Register', { selectedLotteries })}
+          style={[styles.button, { backgroundColor }]}
+          disabled={selectedLotteries.length === 0}
+        >
+          <Text style={styles.text}>Register</Text>
+        </TouchableOpacity>
+        <HomeHeader selectedLotteries={selectedLotteries} />
+        <LotteryList
+          lotteries={lotteries.data}
+          loading={lotteries.loading}
+          onPress={handleSelect}
+          selectedLotteries={selectedLotteries}
+          registeredLotteries={registeredLotteries || []}
+          scrollHandler={scrollHandler}
+          headerHeight={headerHeight}
+          headerOpacity={headerOpacity}
+          headerScale={headerScale}
+        />
+        <FAB onPress={() => navigation.navigate('AddLottery')} />
+      </View>
+    </LotteriesSortingContextProvider>
   );
 };
 
