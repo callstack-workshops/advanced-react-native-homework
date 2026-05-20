@@ -14,6 +14,11 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Lottery, LotteryDetailsNavigationProp } from '../types';
 import { colors } from '../colors';
+import {
+  LotteryListSortingOptions,
+  useLotteriesSortingContext,
+} from '../context/SortingContext';
+import { normalizePrize } from '../helpers';
 import SearchInput from './SearchInput';
 
 type AnimatedValue =
@@ -47,11 +52,21 @@ const LotteryList = ({
   const [filter, setFilter] = useState('');
   const { width } = useWindowDimensions();
   const navigation = useNavigation<LotteryDetailsNavigationProp>();
+  const { selectedSorting } = useLotteriesSortingContext();
 
-  const filteredLotteries = useMemo(
-    () => lotteries?.filter((lottery) => lottery.name.includes(filter)),
-    [filter, lotteries],
-  );
+  const filteredLotteries = useMemo(() => {
+    const sortedLotteries = lotteries
+      ?.filter((lottery) => lottery.name.includes(filter))
+      .sort((a, b) => {
+        const prizeNumberA = normalizePrize(a.prize);
+        const prizeNumberB = normalizePrize(b.prize);
+
+        return selectedSorting === LotteryListSortingOptions.Ascending
+          ? prizeNumberA - prizeNumberB
+          : prizeNumberB - prizeNumberA;
+      });
+    return sortedLotteries;
+  }, [filter, lotteries, selectedSorting]);
 
   const renderItem = ({ item }: { item: Lottery }) => {
     const isDisabled = item.status === 'finished';
