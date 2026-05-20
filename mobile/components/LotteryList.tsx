@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
+  Animated,
   View,
   Text,
   StyleSheet,
@@ -13,6 +14,10 @@ import { Lottery } from '../types';
 import { colors } from '../colors';
 import SearchInput from './SearchInput';
 
+type AnimatedValue =
+  | Animated.Value
+  | Animated.AnimatedInterpolation<string | number>;
+
 type Props = {
   lotteries: Lottery[];
   loading: boolean;
@@ -20,6 +25,10 @@ type Props = {
   selectedLotteries: Array<string>;
   registeredLotteries: Array<string>;
   registered?: boolean;
+  scrollHandler: (...args: any[]) => void;
+  headerHeight: AnimatedValue;
+  headerOpacity: AnimatedValue;
+  headerScale: AnimatedValue;
 };
 
 const LotteryList = ({
@@ -28,6 +37,10 @@ const LotteryList = ({
   onPress,
   selectedLotteries,
   registeredLotteries,
+  scrollHandler,
+  headerHeight,
+  headerOpacity,
+  headerScale,
 }: Props) => {
   const [filter, setFilter] = useState('');
   const { width } = useWindowDimensions();
@@ -70,13 +83,29 @@ const LotteryList = ({
     );
   };
 
-  return (
+  const renderHeader = () => (
     <>
+      <Animated.View
+        style={[
+          styles.title,
+          {
+            height: headerHeight,
+            opacity: headerOpacity,
+            transform: [{ scale: headerScale }],
+          },
+        ]}
+      >
+        <Text style={styles.titleText}>Lotteries</Text>
+        <MaterialIcons name="casino" size={36} color="black" />
+      </Animated.View>
       <SearchInput value={filter} onSearch={(val) => setFilter(val)} />
-      {lotteries.length !== 0 && filteredLotteries?.length === 0 && (
-        <Text style={styles.text}> No search results for `{filter}`</Text>
-      )}
-      {lotteries.length === 0 && !loading && (
+    </>
+  );
+
+  if (lotteries.length === 0 && !loading) {
+    return (
+      <>
+        {renderHeader()}
         <View style={styles.wrapper}>
           <MaterialIcons
             name="sentiment-very-dissatisfied"
@@ -85,14 +114,29 @@ const LotteryList = ({
           />
           <Text style={styles.text}>There are no lotteries currently</Text>
         </View>
-      )}
-      <FlatList
-        data={filteredLotteries}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        style={{ width: width - 24 }}
-      />
-    </>
+      </>
+    );
+  }
+
+  if (lotteries.length !== 0 && filteredLotteries?.length === 0) {
+    return (
+      <>
+        {renderHeader()}
+        <Text style={styles.text}> No search results for `{filter}`</Text>
+      </>
+    );
+  }
+
+  return (
+    <FlatList
+      data={filteredLotteries}
+      renderItem={renderItem}
+      keyExtractor={(item) => item.id}
+      style={{ width: width - 24 }}
+      ListHeaderComponent={renderHeader}
+      onScroll={scrollHandler}
+      scrollEventThrottle={16}
+    />
   );
 };
 
@@ -126,6 +170,18 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 24,
     marginTop: 16,
+  },
+  title: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 16,
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
+  titleText: {
+    fontSize: 36,
+    marginRight: 16,
   },
 });
 
