@@ -5,11 +5,15 @@ import { Lottery, LotteryDetailsRouteProp } from '../types';
 import { useLotteryDetails } from '../hooks/useLotteryDetails';
 import Loader from '../components/Loader';
 import { colors } from '../colors';
+import { LotteryDetailsError } from '../components/LotteryDetailsError';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 interface LotteryDetailsDataProviderProps {
   children: (lotteryDetails: Lottery) => ReactElement;
   lotteryId: string;
 }
+
+const fallback = <LotteryDetailsError />;
 
 const LotteryDetailsDataProvider = ({
   children,
@@ -54,9 +58,11 @@ export const LotteryDetails = () => {
   const route = useRoute<LotteryDetailsRouteProp>();
 
   return (
-    <LotteryDetailsDataProvider lotteryId={route.params.id}>
-      {(lotteryDetails) => <LotteryDetailsView lottery={lotteryDetails} />}
-    </LotteryDetailsDataProvider>
+    <ErrorBoundary fallback={fallback}>
+      <LotteryDetailsDataProvider lotteryId={route.params.id}>
+        {(lotteryDetails) => <LotteryDetailsView lottery={lotteryDetails} />}
+      </LotteryDetailsDataProvider>
+    </ErrorBoundary>
   );
 };
 
