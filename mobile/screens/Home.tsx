@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import FAB from '../components/Fab';
 import Loader from '../components/Loader';
@@ -44,20 +44,9 @@ const Home = () => {
     });
   };
 
-  const backgroundColor =
-    selectedLotteries.length === 0 ? colors.grey : colors.secondary;
-
   return (
     <LotteriesSortingContextProvider>
       <View style={styles.container}>
-        <TouchableOpacity
-          accessibilityRole="button"
-          onPress={() => navigation.navigate('Register', { selectedLotteries })}
-          style={[styles.button, { backgroundColor }]}
-          disabled={selectedLotteries.length === 0}
-        >
-          <Text style={styles.text}>Register</Text>
-        </TouchableOpacity>
         <HomeHeader selectedLotteries={selectedLotteries} />
         <LotteryList
           lotteries={lotteries.data}
@@ -84,18 +73,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.secondary,
     alignItems: 'center',
     paddingTop: 30,
-  },
-  button: {
-    position: 'absolute',
-    right: 16,
-    top: 8,
-    borderRadius: 4,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
-  text: {
-    color: colors.buttonSecondary,
   },
 });
