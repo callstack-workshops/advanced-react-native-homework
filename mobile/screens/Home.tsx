@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
-import { MaterialIcons } from '@expo/vector-icons';
 import FAB from '../components/Fab';
 import Loader from '../components/Loader';
 import { AddLotteryNavigationProp } from '../types';
@@ -9,6 +8,7 @@ import { colors } from '../colors';
 import LotteryList from '../components/LotteryList';
 import useLotteries from '../hooks/useLotteries';
 import useAsyncStorage from '../hooks/useAsyncStorage';
+import { useAnimatedScrollHeader } from '../hooks/useAnimatedScrollHeader';
 
 const Home = () => {
   const [selectedLotteries, setSelectedLotteries] = useState<Array<string>>([]);
@@ -16,6 +16,8 @@ const Home = () => {
   const lotteries = useLotteries();
   const isFocused = useIsFocused();
   const { storedData: registeredLotteries } = useAsyncStorage();
+  const { scrollHandler, headerHeight, headerOpacity, headerScale } =
+    useAnimatedScrollHeader();
 
   useEffect(() => {
     if (isFocused) {
@@ -53,16 +55,16 @@ const Home = () => {
       >
         <Text style={styles.text}>Register</Text>
       </TouchableOpacity>
-      <View style={styles.title}>
-        <Text style={styles.titleText}>Lotteries</Text>
-        <MaterialIcons name="casino" size={36} color="black" />
-      </View>
       <LotteryList
         lotteries={lotteries.data}
         loading={lotteries.loading}
         onPress={handleSelect}
         selectedLotteries={selectedLotteries}
         registeredLotteries={registeredLotteries || []}
+        scrollHandler={scrollHandler}
+        headerHeight={headerHeight}
+        headerOpacity={headerOpacity}
+        headerScale={headerScale}
       />
       <FAB onPress={() => navigation.navigate('AddLottery')} />
     </View>
@@ -77,15 +79,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.secondary,
     alignItems: 'center',
     paddingTop: 30,
-  },
-  title: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  titleText: {
-    fontSize: 36,
-    marginRight: 16,
   },
   button: {
     position: 'absolute',
